@@ -37,8 +37,38 @@ uint64_t get_service_nvram_dict(io_service_t service) {
     x8A4_log_error("Kobject is NULL!\n", "");
     return 0;
   }
-  uint64_t nvram_dict = 0;
-  int ret = kread(kobject + koffsets_cached->io_dt_nvram, &nvram_dict, 8);
+
+  uint64_t what = 0;
+  // (lldb) p/x offsetof(IODTNVRAM, _format)
+  // (unsigned long) 0x0000000000000098
+  kread(kobject+0x98, &what, 8);
+  // printf("what(kobject + 0x98) = 0x%llx\n", what);
+
+  // (lldb) p/x offsetof(IONVRAMCHRPHandler, _varDict)
+  // (unsigned long) 0x0000000000000048
+  kread(what+0x48, &what, 8);
+  // printf("what+0x48 = 0x%llx\n", what);
+  
+#if 0
+  // Some trace for figure out ...
+  // __ZN9IODTNVRAM10getVarDictER11OSSharedPtrI12OSDictionaryE IODTNVRAM::getVarDict
+  uint64_t what = 0;
+  kread(kobject + 0x98, &what, 8);
+  printf("what(kobject + 0x98) = 0x%llx\n", what);  //__ZN9IODTNVRAM10getVarDictER11OSSharedPtrI12OSDictionaryE
+
+  kread(what, &what, 8);
+  printf("what(what) = 0x%llx\n", what);
+
+  kread(what+0x70, &what, 8);
+  printf("what+0x70 = 0x%llx\n", what);
+
+  khexdump2(what, 0x1000); //IONVRAMCHRPHandler::getVarDict 0xFFFFFFF0078A2578 opcode
+  exit(1);
+#endif
+
+  int ret = 0;
+  uint64_t nvram_dict = what;
+
   if (ret || !nvram_dict) {
     x8A4_log_error("Failed to read kernel nvram dict from kobject! (%d: 0x%016llX)\n", ret, nvram_dict);
     return 0;

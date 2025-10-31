@@ -56,6 +56,7 @@ int offsets_init(void) {
   bool ios_1700 = (strcmp(gXPF.darwinVersion, "23.0.0") >= 0);
   bool ios_1800 = (strcmp(gXPF.darwinVersion, "24.0.0") >= 0);
   bool ios_1810 = (strcmp(gXPF.darwinVersion, "24.1.0") >= 0);
+  bool ios_1860 = (strcmp(gXPF.darwinVersion, "24.6.0") >= 0);
   koffsets_cached = (struct kernel_offsets *)calloc(1, sizeof(struct kernel_offsets));
   if (!koffsets_cached) {
     x8A4_log_error("Failed calloc kernel_offsets, impossible!\n", "");
@@ -134,6 +135,13 @@ int offsets_init(void) {
   }
   if (ios_1810) {
 
+  }
+  if (ios_1860) {
+    koffsets_cached->itk_space = 0x318;
+
+    // https://github.com/apple-oss-distributions/xnu/blob/xnu-11417.101.15/iokit/IOKit/IONVRAM.h#L79
+    // Since xnu-11417.101.15+, No longer exist `OSPtr<OSDictionary>    _varDict;` in IODTNVRAM class
+    koffsets_cached->io_dt_nvram = 0xDEADDEADDEADDEAD;  
   }
   koffsets_cached->os_list[OS_DATA] = koffsets_cached->os_data;
   koffsets_cached->os_list[OS_STRING] = koffsets_cached->os_string;
