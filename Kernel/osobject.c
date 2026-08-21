@@ -158,7 +158,7 @@ uint64_t get_entry_from_os_dict(uint64_t dict, enum os_type entry_type,
     if (ret || key_string[0] == '\0') {
       continue;
     }
-    if (string_has_suffix(key_string, entry_key) == 0) {
+    if (string_has_suffix(key_string, entry_key)) {
       data = os_object_cast(current_entry.val, entry_type);
       if (!data) {
         continue;
